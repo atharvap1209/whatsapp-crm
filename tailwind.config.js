@@ -60,19 +60,30 @@ export default {
           '100%': { backgroundPosition: '200% 0' },
         },
         slideInRight: {
-          from: { transform: 'translateX(100%)' },
-          to: { transform: 'translateX(0)' },
+          from: { transform: 'translateX(24px)', opacity: '0' },
+          to: { transform: 'translateX(0)', opacity: '1' },
         },
         fadeIn: {
           from: { opacity: '0', transform: 'translateY(4px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
+        flashBg: {
+          '0%': { backgroundColor: 'rgba(255,255,255,1)' },
+          '40%': { backgroundColor: 'rgba(239,246,255,1)' },
+          '100%': { backgroundColor: 'rgba(255,255,255,1)' },
+        },
+        attentionBlink: {
+          '0%, 100%': { boxShadow: '0 0 0 0 rgba(37,99,235,0.7)', transform: 'scale(1)' },
+          '50%': { boxShadow: '0 0 0 6px rgba(37,99,235,0)', transform: 'scale(1.04)' },
+        },
       },
       animation: {
         pulse_dot: 'pulse_dot 1.5s ease-in-out infinite',
         shimmer: 'shimmer 1.5s linear infinite',
-        slideInRight: 'slideInRight 0.25s ease-out',
+        slideInRight: 'slideInRight 0.3s ease-out',
         fadeIn: 'fadeIn 0.2s ease-out',
+        flashBg: 'flashBg 0.6s ease-out',
+        attentionBlink: 'attentionBlink 1.4s ease-in-out infinite',
       },
     },
   },

@@ -228,7 +228,8 @@ function ContactDetailPanel({ contact, onClose }) {
 
 /* ─────────────────────── App ─────────────────────── */
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useState('contacts');
+  const [currentScreen, setCurrentScreen] = useState('whatsapp');
+  const [whatsappUnread, setWhatsappUnread] = useState(0);
   const [activeTab, setActiveTab] = useState('My Contacts');
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [hoveredRowId, setHoveredRowId] = useState(null);
@@ -319,6 +320,7 @@ export default function App() {
     setCurrentScreen(screen);
     setPanelContactId(null);
     setOpenDropCol(null);
+    if (screen === 'whatsapp') setWhatsappUnread(0);
   };
 
   /* ─────────── Render ─────────── */
@@ -335,16 +337,22 @@ export default function App() {
         {SIDEBAR_ITEMS.map(item => {
           const Icon = item.icon;
           const active = item.id === currentScreen;
+          const showBadge = item.id === 'whatsapp' && whatsappUnread > 0;
           return (
             <button key={item.id} title={item.label}
               onClick={() => navigate(item.id)}
               className={cn(
-                'w-9 h-9 flex items-center justify-center rounded-lg transition-colors',
+                'relative w-9 h-9 flex items-center justify-center rounded-lg transition-colors',
                 active
                   ? 'bg-blue-600 text-white'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
               )}>
               <Icon size={18} />
+              {showBadge && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center ring-2 ring-slate-900">
+                  {whatsappUnread}
+                </span>
+              )}
             </button>
           );
         })}
@@ -360,7 +368,7 @@ export default function App() {
 
         {/* Non-contacts screens */}
         {currentScreen === 'whatsapp' && (
-          <WhatsAppScreen pendingAIMessages={pendingAIMessages} />
+          <WhatsAppScreen pendingAIMessages={pendingAIMessages} whatsappUnread={whatsappUnread} setWhatsappUnread={setWhatsappUnread} />
         )}
         {currentScreen === 'dashboard' && (
           <DashboardScreen

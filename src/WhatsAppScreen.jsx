@@ -238,7 +238,7 @@ function Toast({ message, onDone }) {
 }
 
 /* ─────────────────────── WhatsApp Screen ─────────────────────── */
-export default function WhatsAppScreen({ pendingAIMessages = [] }) {
+export default function WhatsAppScreen({ pendingAIMessages = [], whatsappUnread = 0, setWhatsappUnread = () => {} }) {
   const [activeConvId, setActiveConvId] = useState(1);
   const [activeTab, setActiveTab] = useState('All');
   const [inputValue, setInputValue] = useState('');
@@ -252,6 +252,8 @@ export default function WhatsAppScreen({ pendingAIMessages = [] }) {
   /* AI state */
   const [aiSuggestions, setAiSuggestions] = useState({});  // convId → suggestion | 'loading' | null
   const [toast, setToast] = useState(null);
+  const [latestInboundId, setLatestInboundId] = useState(null);
+  const [hasSimulated, setHasSimulated] = useState(false);
 
   const messagesEndRef = useRef(null);
 
@@ -269,12 +271,18 @@ export default function WhatsAppScreen({ pendingAIMessages = [] }) {
   const simulateInbound = useCallback(() => {
     const demo = AI_DEMO_MESSAGES[activeConvId];
     if (!demo) return;
+    setHasSimulated(true);
 
     const newMsg = { type: 'msg', id: Date.now(), dir: 'in', text: demo.text, time: 'now' };
     setThreads(prev => ({
       ...prev,
       [activeConvId]: [...(prev[activeConvId] || []), newMsg],
     }));
+    setLatestInboundId(newMsg.id);
+    setWhatsappUnread(n => n + 1);
+    setTimeout(() => {
+      setLatestInboundId(curr => (curr === newMsg.id ? null : curr));
+    }, 2200);
 
     // Show loading skeleton after 800ms
     setTimeout(() => {
@@ -488,7 +496,12 @@ export default function WhatsAppScreen({ pendingAIMessages = [] }) {
               {/* Simulate Inbound button (demo only) */}
               {AI_DEMO_MESSAGES[activeConvId] && (
                 <button onClick={simulateInbound}
-                  className="flex items-center gap-1.5 h-7 px-3 text-xs font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors mr-2">
+                  className={cn(
+                    'flex items-center gap-1.5 h-7 px-3 text-xs font-medium rounded-lg transition-colors mr-2',
+                    hasSimulated
+                      ? 'text-blue-600 border border-blue-200 hover:bg-blue-50'
+                      : 'text-white bg-blue-600 hover:bg-blue-700 shadow-md animate-attentionBlink'
+                  )}>
                   <Sparkles size={12} />
                   Simulate Inbound
                 </button>
@@ -518,14 +531,18 @@ export default function WhatsAppScreen({ pendingAIMessages = [] }) {
                 );
               }
               const isOut = msg.dir === 'out';
+              const isLatest = !isOut && msg.id === latestInboundId;
               return (
                 <div key={msg.id} className={cn('flex', isOut ? 'justify-end' : 'justify-start')}>
-                  <div className={cn(
-                    'max-w-[70%] px-3.5 py-2.5',
-                    isOut
-                      ? 'bg-blue-600 text-white rounded-[16px_16px_4px_16px]'
-                      : 'bg-white border border-slate-200 text-slate-900 rounded-[16px_16px_16px_4px]'
-                  )}>
+                  <div
+                    onClick={isLatest ? () => setWhatsappUnread(0) : undefined}
+                    className={cn(
+                      'max-w-[70%] px-3.5 py-2.5 transition-shadow duration-700',
+                      isOut
+                        ? 'bg-blue-600 text-white rounded-[16px_16px_4px_16px]'
+                        : 'bg-white border border-slate-200 text-slate-900 rounded-[16px_16px_16px_4px]',
+                      isLatest && 'animate-slideInRight animate-flashBg shadow-md border-l-[3px] border-l-blue-600 cursor-pointer'
+                    )}>
                     <p className="text-sm leading-relaxed">{msg.text}</p>
                     <div className={cn('flex items-center justify-end gap-1 mt-1', isOut ? 'text-blue-200' : 'text-slate-400')}>
                       <span className="text-[10px]">{msg.time}</span>
